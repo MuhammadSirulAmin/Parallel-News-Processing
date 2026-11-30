@@ -1,0 +1,10 @@
+﻿pandas
+numpy
+scikit-learn
+torch
+transformers
+feedparser
+beautifulsoup4
+requests
+psutil
+matplotlib
