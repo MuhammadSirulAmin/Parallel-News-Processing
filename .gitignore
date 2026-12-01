@@ -4,3 +4,5 @@ __pycache__/
 .env
 .cache/
 huggingface/
+
+outputs/repeated_logs/

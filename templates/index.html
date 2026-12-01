@@ -1,0 +1,735 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NewsRadar | Parallel News Processing</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 25px;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            background: #111827;
+            padding: 28px 20px;
+            border-right: 1px solid #263247;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            color: #60a5fa;
+            margin-bottom: 8px;
+        }
+
+        .brand-subtitle {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 40px;
+        }
+
+        .nav-label {
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 25px 0 12px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 12px;
+            border-radius: 8px;
+            color: #cbd5e1;
+            margin-bottom: 7px;
+            font-size: 14px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: #1e3a5f;
+            color: #60a5fa;
+        }
+
+        .sidebar-footer {
+            margin-top: 60px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 32px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card, .panel {
+            background: #111c2e;
+            border: 1px solid #263247;
+            border-radius: 12px;
+            padding: 22px;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .positive { color: #22c55e; }
+        .negative { color: #ef4444; }
+        .neutral { color: #f59e0b; }
+
+        .section {
+            margin-bottom: 30px;
+            scroll-margin-top: 25px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .section-header h2 {
+            font-size: 19px;
+        }
+
+        .news-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .news-item {
+            background: #111c2e;
+            border: 1px solid #263247;
+            border-radius: 10px;
+            padding: 20px;
+            transition: border-color .2s;
+        }
+
+        .news-item:hover {
+            border-color: #3b82f6;
+        }
+
+        .news-item h3 {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            color: #f1f5f9;
+        }
+
+        .meta {
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 13px;
+        }
+
+        .news-item .summary {
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+
+        .sentiment-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sentiment-tag {
+            font-size: 12px;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: #1e293b;
+        }
+
+        .news-item a {
+            color: #60a5fa;
+            font-size: 13px;
+            text-decoration: none;
+        }
+
+        .news-item a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            color: #94a3b8;
+            text-align: center;
+            padding: 30px;
+            background: #111c2e;
+            border: 1px solid #263247;
+            border-radius: 10px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #263247;
+        }
+
+        th {
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .footer {
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        @media (max-width: 1100px) {
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            header h1 {
+                font-size: 23px;
+            }
+
+            .section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">◈ NewsRadar</div>
+        <div class="brand-subtitle">Parallel News Processing</div>
+
+        <div class="nav-label">Menu Utama</div>
+
+        <a href="#dashboard" class="nav-item active">▦ Dashboard</a>
+        <a href="#news-section" class="nav-item">◉ Analisis Sentimen</a>
+        <a href="#comparison-section" class="nav-item">⇄ SISD vs MIMD</a>
+
+        <div class="sidebar-footer">
+            <div>Data Source</div>
+            <strong>ANTARA News RSS</strong>
+            <br><br>
+            Sistem Terdistribusi
+            <br>
+            News Processing System
+        </div>
+    </aside>
+
+    <main class="main" id="dashboard">
+
+        <header>
+            <div>
+                <h1>News Dashboard</h1>
+                <p id="statusText">Menghubungkan ke server...</p>
+            </div>
+
+            <button id="refreshButton" onclick="refreshRSS()">
+                ↻ Refresh
+            </button>
+        </header>
+
+        <section class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Berita</div>
+                <div class="stat-value" id="totalNews">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Sentimen Positif</div>
+                <div class="stat-value positive" id="positiveNews">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Sentimen Negatif</div>
+                <div class="stat-value negative" id="negativeNews">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Sentimen Netral</div>
+                <div class="stat-value neutral" id="neutralNews">0</div>
+            </div>
+        </section>
+
+        <section class="section" id="news-section">
+            <div class="section-header">
+                <h2>Berita Terbaru</h2>
+                <span class="stat-label" id="newsCount">0 berita</span>
+            </div>
+
+            <div class="news-list" id="newsList">
+                <div class="message">Memuat berita...</div>
+            </div>
+        </section>
+
+        <section class="section" id="comparison-section">
+            <div class="section-header">
+                <h2>Perbandingan SISD vs MIMD</h2>
+
+                <button id="compareButton" onclick="comparePerformance()">
+                    Jalankan Perbandingan
+                </button>
+            </div>
+
+            <div class="panel" id="compareResult">
+                <div class="message">
+                    Klik tombol untuk menjalankan pengujian SISD dan MIMD.
+                </div>
+            </div>
+        </section>
+
+        <div class="footer">
+            Parallel News Processing · Powered by FastAPI and BERT
+        </div>
+
+    </main>
+</div>
+
+<script>
+let isLoadingNews = false;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function formatDate(value) {
+    if (!value) return "Waktu tidak tersedia";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return escapeHTML(value);
+    }
+
+    return date.toLocaleString("id-ID");
+}
+
+
+// REFRESH MANUAL
+async function refreshRSS() {
+    const button = document.getElementById("refreshButton");
+
+    if (button.disabled) return;
+
+    button.disabled = true;
+    button.textContent = "Memperbarui...";
+
+    try {
+        const response = await fetch("/api/refresh", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Refresh gagal.");
+        }
+
+        button.textContent = "Memproses berita...";
+
+        const checkRefresh = async () => {
+            try {
+                const statusResponse = await fetch("/api/status");
+                const status = await statusResponse.json();
+
+                if (status.refresh_in_progress) {
+                    setTimeout(checkRefresh, 2000);
+                    return;
+                }
+
+                await loadNews();
+
+                button.disabled = false;
+                button.textContent = "↻ Refresh";
+
+            } catch (error) {
+                button.disabled = false;
+                button.textContent = "↻ Refresh";
+                alert(error.message);
+            }
+        };
+
+        setTimeout(checkRefresh, 2000);
+
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "↻ Refresh";
+        alert(error.message);
+    }
+}
+
+
+// AMBIL BERITA DARI CACHE
+async function loadNews() {
+    if (isLoadingNews) return;
+
+    isLoadingNews = true;
+
+    const newsList = document.getElementById("newsList");
+    const statusText = document.getElementById("statusText");
+
+    try {
+        const response = await fetch("/api/news");
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Gagal mengambil berita.");
+        }
+
+        const articles = data.results || [];
+
+        document.getElementById("totalNews").textContent =
+            data.total ?? 0;
+
+        document.getElementById("positiveNews").textContent =
+            data.positive ?? 0;
+
+        document.getElementById("negativeNews").textContent =
+            data.negative ?? 0;
+
+        document.getElementById("neutralNews").textContent =
+            data.neutral ?? 0;
+
+        document.getElementById("newsCount").textContent =
+            `${articles.length} berita`;
+
+        if (!articles.length) {
+            newsList.innerHTML = `
+                <div class="message">
+                    ${data.error
+                        ? escapeHTML(data.error)
+                        : "Sedang mengambil berita dari ANTARA dan memproses sentimen..."}
+                </div>
+            `;
+        } else {
+            newsList.innerHTML = articles.map(article => {
+                const sentiment = String(
+                    article.sentiment || "belum diklasifikasi"
+                ).toLowerCase();
+
+                const sentimentClass = {
+                    positif: "positive",
+                    negatif: "negative",
+                    netral: "neutral"
+                }[sentiment] || "";
+
+                const confidence = Number(article.confidence);
+
+                const confidenceText =
+                    article.confidence != null && Number.isFinite(confidence)
+                    ? `${(confidence * 100).toFixed(2)}%`
+                    : "-";
+
+                const link = /^https?:\/\//i.test(article.link || "")
+                    ? article.link
+                    : "";
+
+                return `
+                    <article class="news-item">
+                        <h3>${escapeHTML(article.title)}</h3>
+
+                        <div class="meta">
+                            ${escapeHTML(article.source || "ANTARA")}
+                            · ${escapeHTML(formatDate(article.published))}
+                        </div>
+
+                        <p class="summary">
+                            ${escapeHTML(article.summary || "Tidak ada ringkasan.")}
+                        </p>
+
+                        <div class="sentiment-row">
+                            <span class="sentiment-tag ${sentimentClass}">
+                                ${escapeHTML(sentiment.toUpperCase())}
+                                · ${confidenceText}
+                            </span>
+
+                            ${link ? `
+                                <a href="${escapeHTML(link)}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+                                    Baca berita →
+                                </a>
+                            ` : ""}
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        statusText.textContent =
+            `RSS diperiksa: ${formatDate(data.last_checked)} · ` +
+            `Pembaruan otomatis setiap ${data.refresh_interval_seconds || 60} detik`;
+
+    } catch (error) {
+        newsList.innerHTML = `
+            <div class="message">
+                Gagal mengambil berita: ${escapeHTML(error.message)}
+            </div>
+        `;
+
+        statusText.textContent = "Gagal terhubung ke server.";
+
+    } finally {
+        isLoadingNews = false;
+    }
+}
+
+
+// PERBANDINGAN SISD DAN MIMD
+async function comparePerformance() {
+    const button = document.getElementById("compareButton");
+    const output = document.getElementById("compareResult");
+
+    button.disabled = true;
+    button.textContent = "Sedang menjalankan...";
+
+    output.innerHTML = `
+        <div class="message">
+            Menjalankan SISD dan MIMD. Mohon tunggu...
+        </div>
+    `;
+
+    try {
+        const response = await fetch("/api/compare");
+        const data = await response.json();
+
+        if (!response.ok || data.error) {
+            throw new Error(data.error || "Perbandingan gagal.");
+        }
+
+        const sisd = data.sisd.metrics;
+        const mimd = data.mimd.metrics;
+
+        const format = value => Number(value).toFixed(2);
+
+        const speedup = sisd.throughput > 0
+            ? mimd.throughput / sisd.throughput
+            : 0;
+
+        output.innerHTML = `
+            <h3 style="margin-bottom:15px;">Hasil Pengujian</h3>
+
+            <p class="stat-label" style="margin-bottom:15px;">
+                Total berita: ${data.total_articles}
+            </p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metrik</th>
+                            <th>SISD</th>
+                            <th>MIMD</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Worker</td>
+                            <td>${sisd.workers}</td>
+                            <td>${mimd.workers}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Inference Time</td>
+                            <td>${format(sisd.inference_time)} s</td>
+                            <td>${format(mimd.inference_time)} s</td>
+                        </tr>
+
+                        <tr>
+                            <td>Average Latency</td>
+                            <td>${format(sisd.average_latency)} s</td>
+                            <td>${format(mimd.average_latency)} s</td>
+                        </tr>
+
+                        <tr>
+                            <td>Throughput</td>
+                            <td>${format(sisd.throughput)} berita/s</td>
+                            <td>${format(mimd.throughput)} berita/s</td>
+                        </tr>
+
+                        <tr>
+                            <td>RAM</td>
+                            <td>${format(sisd.ram_mb)} MB</td>
+                            <td>${format(mimd.ram_mb)} MB</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top:22px;">
+                <div class="stat-label">
+                    Speedup MIMD terhadap SISD
+                </div>
+
+                <div class="stat-value" style="color:#60a5fa;">
+                    ${format(speedup)}x
+                </div>
+
+                <p class="stat-label" style="margin-top:8px;">
+                    Inisialisasi worker MIMD:
+                    ${format(mimd.worker_ready_time || 0)} detik.
+                </p>
+            </div>
+        `;
+
+    } catch (error) {
+        output.innerHTML = `
+            <div class="message">
+                Gagal menjalankan perbandingan:
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Jalankan Perbandingan";
+    }
+}
+
+
+// AKTIFKAN MENU BERDASARKAN BAGIAN YANG DIBUKA
+const navLinks = document.querySelectorAll(".nav-item");
+
+navLinks.forEach(link => {
+    link.addEventListener("click", () => {
+        navLinks.forEach(item => item.classList.remove("active"));
+        link.classList.add("active");
+    });
+});
+
+
+// INISIALISASI DASHBOARD
+loadNews();
+
+// Periksa cache setiap 10 detik.
+// Backend memperbarui RSS setiap 60 detik.
+setInterval(loadNews, 10000);
+</script>
+
+</body>
+</html>
